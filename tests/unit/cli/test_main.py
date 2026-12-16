@@ -175,6 +175,13 @@ class BanditCLIMainTests(testtools.TestCase):
             bandit._log_option_source(None, None, None, option_name)
         )
 
+    def test_parse_ini_bool(self):
+        for value in ("1", "yes", "true", "on", "TRUE"):
+            self.assertTrue(bandit._parse_ini_bool(value))
+        for value in ("0", "no", "false", "off", "FALSE"):
+            self.assertFalse(bandit._parse_ini_bool(value))
+        self.assertIsNone(bandit._parse_ini_bool(None))
+
     @mock.patch("sys.argv", ["bandit", "-c", "bandit.yaml", "test"])
     def test_main_config_unopenable(self):
         # Test that bandit exits when a config file cannot be opened

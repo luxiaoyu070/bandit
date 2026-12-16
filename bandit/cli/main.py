@@ -101,6 +101,18 @@ def _log_option_source(default_val, arg_val, ini_val, option_name):
         return arg_val
 
 
+def _parse_ini_bool(value):
+    """Convert INI boolean strings to bool, preserving unknown values."""
+    if value is None:
+        return None
+    lowered = value.lower()
+    if lowered in ("1", "yes", "true", "on"):
+        return True
+    if lowered in ("0", "no", "false", "off"):
+        return False
+    return bool(value)
+
+
 def _running_under_virtualenv():
     if hasattr(sys, "real_prefix"):
         return True
@@ -502,7 +514,7 @@ def main():
         args.recursive = _log_option_source(
             parser.get_default("recursive"),
             args.recursive,
-            ini_options.get("recursive"),
+            _parse_ini_bool(ini_options.get("recursive")),
             "recursive scan",
         )
 
@@ -565,28 +577,28 @@ def main():
         args.verbose = _log_option_source(
             parser.get_default("verbose"),
             args.verbose,
-            ini_options.get("verbose"),
+            _parse_ini_bool(ini_options.get("verbose")),
             "output extra information",
         )
 
         args.debug = _log_option_source(
             parser.get_default("debug"),
             args.debug,
-            ini_options.get("debug"),
+            _parse_ini_bool(ini_options.get("debug")),
             "debug mode",
         )
 
         args.quiet = _log_option_source(
             parser.get_default("quiet"),
             args.quiet,
-            ini_options.get("quiet"),
+            _parse_ini_bool(ini_options.get("quiet")),
             "silent mode",
         )
 
         args.ignore_nosec = _log_option_source(
             parser.get_default("ignore_nosec"),
             args.ignore_nosec,
-            ini_options.get("ignore-nosec"),
+            _parse_ini_bool(ini_options.get("ignore-nosec")),
             "do not skip lines with # nosec",
         )
 
